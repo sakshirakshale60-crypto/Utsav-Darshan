@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Utsav Darshan</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin {
+            display: flex;
+            min-height: 80vh;
+            background: #f8f3fa;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #5b2c6f;
+            padding: 25px 15px;
+            color: white;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .sidebar a:hover {
+            background: #7d4395;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .content h1, .content h2 {
+            color: #5b2c6f;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .card, .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        .card p {
+            color: #5b2c6f;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .panel {
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f0e7f4;
+            color: #5b2c6f;
+        }
+
+        button {
+            border: none;
+            padding: 8px 12px;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .approve { background: #218838; }
+        .reject { background: #dc3545; }
+
+        .status {
+            font-weight: bold;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 700px) {
+            .admin { flex-direction: column; }
+            .sidebar { width: auto; }
+            .stats { grid-template-columns: 1fr; }
+            .content { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<div class="admin">
+
+    <aside class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="#overview">Dashboard</a>
+        <a href="#events">Manage Events</a>
+        <a href="#users">Manage Users</a>
+        <a href="#" id="logoutBtn">Logout</a>
+    </aside>
+
+    <main class="content">
+
+        <section id="overview">
+            <h1>Admin Dashboard</h1>
+            <p>Welcome, Administrator!</p>
+
+            <div class="stats">
+                <div class="card">
+                    <h3>Pending Events</h3>
+                    <p id="pending">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Approved Events</h3>
+                    <p>Managed through event approval</p>
+                </div>
+
+                <div class="card">
+                    <h3>Registered Users</h3>
+                    <p>—</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="events">
+            <h2>Manage Event Submissions</h2>
+
+            <p id="message">Loading pending events...</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>City</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="eventList"></tbody>
+            </table>
+        </section>
+
+        <section class="panel" id="users">
+            <h2>Manage Users</h2>
+            <p>User management can be connected in a later step.</p>
+        </section>
+
+    </main>
+</div>
+
+<footer>
+    <p>© 2026 Utsav Darshan | Celebrating India's Culture</p>
+</footer>
+
+<script>
+
+const API_URL = "http://localhost:5000/api/admin/events";
+
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+const eventList = document.getElementById("eventList");
+const message = document.getElementById("message");
+const pendingCount = document.getElementById("pending");
+
+// Check admin login
+if (!token || role !== "admin") {
+
+    message.textContent =
+        "Admin login required. Please log in using an admin account.";
+
+} else {
+
+    loadEvents();
+
+}
+
+// Fetch pending events
+async function loadEvents() {
+
+    try {
+
+        message.textContent = "Loading pending events...";
+
+        const response = await fetch(API_URL, {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            message.textContent =
+                "Access denied. Please log in using a valid admin account.";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load events");
+        }
+
+        const events = await response.json();
+
+        pendingCount.textContent = events.length;
+
+        eventList.innerHTML = "";
+
+        if (events.length === 0) {
+            message.textContent = "No pending events found.";
+            return;
+        }
+
+        message.textContent = "Pending event submissions";
+
+        events.forEach(event => {
+
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = event.event_name;
+
+            const cityCell = document.createElement("td");
+            cityCell.textContent = event.city;
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent =
+                new Date(event.start_date).toLocaleDateString("en-IN");
+
+            const statusCell = document.createElement("td");
+            statusCell.className = "status";
+            statusCell.textContent = event.status;
+
+            const actionCell = document.createElement("td");
+
+            const approveButton = document.createElement("button");
+            approveButton.textContent = "Approve";
+            approveButton.className = "approve";
+
+            const rejectButton = document.createElement("button");
+            rejectButton.textContent = "Reject";
+            rejectButton.className = "reject";
+
+            approveButton.addEventListener("click", () => {
+                updateStatus(event.event_id, "approved");
+            });
+
+            rejectButton.addEventListener("click", () => {
+                updateStatus(event.event_id, "rejected");
+            });
+
+            actionCell.appendChild(approveButton);
+            actionCell.appendChild(rejectButton);
+
+            row.appendChild(nameCell);
+            row.appendChild(cityCell);
+            row.appendChild(dateCell);
+            row.appendChild(statusCell);
+            row.appendChild(actionCell);
+
+            eventList.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+        message.textContent =
+            "Unable to connect to the server. Please try again.";
+
+    }
+}
+
+// Approve or reject an event
+async function updateStatus(eventId, status) {
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/${eventId}/status`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+
+                body: JSON.stringify({ status: status })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Status update failed");
+        }
+
+        message.textContent = result.message;
+
+        // Refresh pending events
+        await loadEvents();
+
+    } catch (error) {
+
+        console.error(error);
+        message.textContent = error.message;
+
+    }
+}
+
+// Logout
+document.getElementById("logoutBtn").addEventListener("click", function(e) {
+
+    e.preventDefault();
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+
+    window.location.href = "login.html";
+
+});
+
+</script>
+
+</body>
+</html>

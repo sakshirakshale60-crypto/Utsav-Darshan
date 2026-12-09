@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Utsav Darshan</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .about-hero {
+            background: linear-gradient(rgba(55, 20, 70, .75), rgba(55, 20, 70, .75)),
+                        url("images/hero-bg.jpg");
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 85px 20px;
+        }
+
+        .about-hero h1 {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .about-section {
+            max-width: 1050px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .about-intro {
+            text-align: center;
+            max-width: 800px;
+            margin: auto;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .about-intro h2,
+        .mission h2,
+        .features h2 {
+            color: #5b2c6f;
+            margin-bottom: 18px;
+        }
+
+        .mission {
+            background: #f8f3fa;
+            padding: 35px;
+            border-radius: 12px;
+            margin-top: 35px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .features {
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .feature-card {
+            padding: 25px 18px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.08);
+            background: white;
+        }
+
+        .feature-card .emoji {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            color: #5b2c6f;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .about-cta {
+            background: #5b2c6f;
+            color: white;
+            text-align: center;
+            padding: 45px 20px;
+            margin-top: 50px;
+        }
+
+        .about-cta a {
+            display: inline-block;
+            margin-top: 18px;
+            background: white;
+            color: #5b2c6f;
+            padding: 11px 23px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 700px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-hero h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="add-event.html">Submit Your Event</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="cities.html">Cities</a>
+        <a href="about.html">About</a>
+        <a href="login.html" class="login-btn">Login</a>
+    </nav>
+</header>
+
+<section class="about-hero">
+    <h1>About Utsav Darshan</h1>
+    <p>Discovering India's festivals, traditions and cultural celebrations</p>
+</section>
+
+<section class="about-section">
+
+    <div class="about-intro">
+        <h2>Who We Are</h2>
+
+        <p>
+            Utsav Darshan is a cultural event discovery platform designed
+            to bring India's festivals, melas, yatras, temple events and
+            cultural programs together in one place.
+        </p>
+
+        <p>
+            Our platform helps people discover upcoming celebrations
+            across different cities and explore the rich cultural
+            diversity of India.
+        </p>
+    </div>
+
+    <div class="mission">
+        <h2>Our Mission</h2>
+        <p>
+            Our mission is to make cultural events easier to discover
+            and help people stay connected with India's traditions,
+            celebrations and local communities.
+        </p>
+    </div>
+
+    <div class="features">
+        <h2>What We Offer</h2>
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <div class="emoji">🎉</div>
+                <h3>Discover Events</h3>
+                <p>Explore festivals, fairs, yatras and cultural programs.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">📅</div>
+                <h3>Event Calendar</h3>
+                <p>View cultural events and their dates in a calendar.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">🏙️</div>
+                <h3>Explore Cities</h3>
+                <p>Discover celebrations happening in different Indian cities.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">📝</div>
+                <h3>Submit Events</h3>
+                <p>Share local festivals and cultural events with others.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">🤝</div>
+                <h3>Community Participation</h3>
+                <p>Encourage communities to share and celebrate their traditions.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">🌏</div>
+                <h3>Celebrate Culture</h3>
+                <p>Explore India's diverse cultural heritage in one platform.</p>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<section class="about-cta">
+    <h2>Be Part of the Celebration!</h2>
+    <p>Discover events or share a celebration from your city.</p>
+    <a href="events.html">Explore Events</a>
+</section>
+
+<footer>
+    <p>© 2026 Utsav Darshan | Celebrating India's Culture</p>
+</footer>
+
+</body>
+</html>

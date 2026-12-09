@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Event | Utsav Darshan</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .add-event-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .add-event-container h1 {
+            text-align: center;
+            color: #5b2c6f;
+            margin-bottom: 10px;
+        }
+
+        .form-description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .event-form label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        .event-form input,
+        .event-form select,
+        .event-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .event-form textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #5b2c6f;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #793b91;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #successMessage {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        @media(max-width: 600px) {
+            .add-event-container {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🪔 Utsav Darshan</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="cities.html">Cities</a>
+        <a href="about.html">About</a>
+        <a href="login.html" class="login-btn">Login</a>
+    </nav>
+</header>
+
+<section class="add-event-container">
+
+    <h1>Submit Your Event</h1>
+
+    <p class="form-description">
+        Share your local festivals and cultural celebrations with everyone!
+    </p>
+
+    <form class="event-form" id="eventForm">
+
+        <label for="eventName">Event Name</label>
+        <input type="text" id="eventName"
+               placeholder="Enter event name" required>
+
+        <label for="category">Event Category</label>
+        <select id="category" required>
+            <option value="">Select Category</option>
+            <option value="Festivals">Festivals</option>
+            <option value="Melas & Fairs">Melas & Fairs</option>
+            <option value="Temple Events">Temple Events</option>
+            <option value="Cultural Programs">Cultural Programs</option>
+            <option value="Yatras">Yatras</option>
+        </select>
+
+        <label for="city">City</label>
+        <input type="text" id="city"
+               placeholder="Enter city" required>
+
+        <label for="state">State</label>
+        <input type="text" id="state"
+               placeholder="Enter state" required>
+
+        <label for="eventDate">Event Date</label>
+        <input type="date" id="eventDate" required>
+
+        <label for="location">Event Location</label>
+        <input type="text" id="location"
+               placeholder="Enter event location" required>
+
+        <label for="description">Event Description</label>
+        <textarea id="description"
+                  placeholder="Describe your event..."
+                  required></textarea>
+
+        <label for="eventImage">Upload Event Image</label>
+        <input type="file" id="eventImage" accept="image/*">
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+            Submit Event
+        </button>
+
+    </form>
+
+    <div id="successMessage"></div>
+
+</section>
+
+<footer>
+    <p>© 2026 Utsav Darshan. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+document.getElementById("eventForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const token = localStorage.getItem("token");
+    const message = document.getElementById("successMessage");
+    const submitBtn = document.getElementById("submitBtn");
+    const imageInput = document.getElementById("eventImage");
+
+    message.style.display = "block";
+    message.style.background = "#fff3cd";
+    message.style.color = "#856404";
+
+    if (!token) {
+        message.textContent = "Please login before submitting an event.";
+        return;
+    }
+
+    if (imageInput.files.length > 0 &&
+        !imageInput.files[0].type.startsWith("image/")) {
+
+        message.textContent = "Please select a valid image.";
+        return;
+    }
+
+    const eventData = {
+        eventName: document.getElementById("eventName").value.trim(),
+        category: document.getElementById("category").value,
+        city: document.getElementById("city").value.trim(),
+        state: document.getElementById("state").value.trim(),
+        eventDate: document.getElementById("eventDate").value,
+        location: document.getElementById("location").value.trim(),
+        description: document.getElementById("description").value.trim()
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
+
+    try {
+
+        const response = await fetch("http://localhost:5000/api/events", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify(eventData)
+        });
+
+        const result = await response.json();
+
+        message.textContent = result.message;
+
+        if (response.ok) {
+            message.style.background = "#e4f7e9";
+            message.style.color = "#23733a";
+            this.reset();
+        } else {
+            message.style.background = "#fce8e8";
+            message.style.color = "#b42318";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent = "Cannot connect to backend server!";
+        message.style.background = "#fce8e8";
+        message.style.color = "#b42318";
+
+    } finally {
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Event";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

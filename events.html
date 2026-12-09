@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events | Utsav Darshan</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🪔 Utsav Darshan</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="cities.html">Cities</a>
+        <a href="about.html">About</a>
+        <a href="login.html" class="login-btn">Login</a>
+    </nav>
+</header>
+
+<section class="events-page">
+
+    <h1>Explore Cultural Events</h1>
+    <p>Discover festivals, fairs and celebrations across India.</p>
+
+    <div class="filter-section">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search events..."
+        >
+
+        <select id="cityFilter">
+            <option value="">All Cities</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Festivals">Festivals</option>
+            <option value="Melas & Fairs">Melas & Fairs</option>
+            <option value="Temple Events">Temple Events</option>
+            <option value="Cultural Programs">Cultural Programs</option>
+            <option value="Yatras">Yatras</option>
+        </select>
+
+    </div>
+
+    <p id="loadingMessage">Loading approved events...</p>
+
+    <p id="errorMessage" style="display:none; color:red;">
+        Unable to load events. Please try again later.
+    </p>
+
+    <div class="event-list" id="eventList"></div>
+
+    <p id="noResults" style="display:none;">
+        No events found. Try changing your search or filters.
+    </p>
+
+</section>
+
+<footer>
+    <p>© 2026 Utsav Darshan. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+const API_URL = "http://localhost:5000/api/events";
+
+const searchInput = document.getElementById("searchInput");
+const cityFilter = document.getElementById("cityFilter");
+const categoryFilter = document.getElementById("categoryFilter");
+
+const eventList = document.getElementById("eventList");
+const loadingMessage = document.getElementById("loadingMessage");
+const errorMessage = document.getElementById("errorMessage");
+const noResults = document.getElementById("noResults");
+
+let allEvents = [];
+
+// Read selected city from URL
+const urlParams = new URLSearchParams(window.location.search);
+const selectedCityFromURL = urlParams.get("city") || "";
+
+// Display events
+function displayEvents(events) {
+
+    eventList.innerHTML = "";
+
+    events.forEach(event => {
+
+        const card = document.createElement("div");
+        card.className = "event-card";
+
+        const title = document.createElement("h2");
+        title.textContent = event.event_name;
+
+        const city = document.createElement("p");
+        city.textContent = "📍 " + event.city +
+            (event.state ? ", " + event.state : "");
+
+        const date = document.createElement("p");
+        date.textContent = "📅 " +
+            new Date(event.start_date).toLocaleDateString("en-IN");
+
+        const description = document.createElement("p");
+        description.textContent =
+            event.description || "Explore this cultural event.";
+
+        if (event.image_path) {
+            const img = document.createElement("img");
+            img.src = event.image_path;
+            img.alt = event.event_name;
+            card.appendChild(img);
+        }
+
+        const category = document.createElement("p");
+        category.textContent = "Category: " +
+            (event.category_name || "Other");
+
+        const detailsLink = document.createElement("a");
+        detailsLink.href = "event-details.html?id=" +
+            encodeURIComponent(event.event_id);
+        detailsLink.className = "back-btn";
+        detailsLink.textContent = "View Details";
+
+        card.appendChild(title);
+        card.appendChild(city);
+        card.appendChild(date);
+        card.appendChild(category);
+        card.appendChild(description);
+        card.appendChild(detailsLink);
+
+        eventList.appendChild(card);
+
+    });
+
+    noResults.style.display = events.length === 0 ? "block" : "none";
+}
+
+// Populate city dropdown dynamically
+function populateCities() {
+
+    const cities = [...new Set(
+        allEvents.map(event => event.city.trim())
+    )].sort();
+
+    cities.forEach(city => {
+
+        const option = document.createElement("option");
+        option.value = city;
+        option.textContent = city;
+
+        cityFilter.appendChild(option);
+
+    });
+
+    // Apply city selected from Cities page
+    if (selectedCityFromURL) {
+
+        const matchingCity = cities.find(
+            city => city.toLowerCase() ===
+                    selectedCityFromURL.trim().toLowerCase()
+        );
+
+        if (matchingCity) {
+            cityFilter.value = matchingCity;
+        }
+    }
+}
+
+// Filter events
+function filterEvents() {
+
+    const searchValue = searchInput.value.toLowerCase().trim();
+    const selectedCity = cityFilter.value.toLowerCase().trim();
+    const selectedCategory = categoryFilter.value.toLowerCase().trim();
+
+    const filteredEvents = allEvents.filter(event => {
+
+        const name = (event.event_name || "").toLowerCase();
+        const city = (event.city || "").toLowerCase();
+        const category = (event.category_name || "").toLowerCase();
+
+        return (
+            name.includes(searchValue) &&
+            (!selectedCity || city === selectedCity) &&
+            (!selectedCategory || category === selectedCategory)
+        );
+
+    });
+
+    displayEvents(filteredEvents);
+}
+
+// Fetch approved events
+async function loadEvents() {
+
+    loadingMessage.style.display = "block";
+    errorMessage.style.display = "none";
+    noResults.style.display = "none";
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Could not fetch events");
+        }
+
+        allEvents = await response.json();
+
+        populateCities();
+
+        loadingMessage.style.display = "none";
+
+        filterEvents();
+
+    } catch (error) {
+
+        console.error("Event loading error:", error);
+
+        loadingMessage.style.display = "none";
+        errorMessage.style.display = "block";
+
+    }
+
+}
+
+searchInput.addEventListener("input", filterEvents);
+cityFilter.addEventListener("change", filterEvents);
+categoryFilter.addEventListener("change", filterEvents);
+
+loadEvents();
+
+</script>
+
+</body>
+</html>
