@@ -208,14 +208,19 @@ document.getElementById("eventForm").addEventListener("submit", async function(e
 
     try {
 
-        const response = await fetch"https://utsav-darshan-1.onrender.com/api/events"
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + token
-            },
-            body: JSON.stringify(eventData)
-        });
+        
+const response = await fetch(
+    "https://utsav-darshan-1.onrender.com/api/events",
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify(eventData)
+    }
+);
+
 
         const result = await response.json();
 
