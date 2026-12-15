@@ -148,6 +148,8 @@
 </footer>
 
 <script>
+    const API_URL = "https://utsav-darshan-1.onrender.com/api/events";
+
     const citiesGrid = document.getElementById("citiesGrid");
 
     const cityEmojis = {
@@ -161,19 +163,28 @@
 
     async function loadCities() {
         try {
-            const response = await fetch("https://utsav-darshan-1.onrender.com/api/events");
+            const response = await fetch(API_URL);
 
             if (!response.ok) {
-                throw new Error("Unable to load events");
+                throw new Error("Unable to load events. Status: " + response.status);
             }
 
             const events = await response.json();
+
+            if (!Array.isArray(events)) {
+                throw new Error("Invalid events response from backend");
+            }
 
             // Get unique cities and their states
             const cityMap = {};
 
             events.forEach(event => {
-                const city = event.city.trim();
+
+                const city = (event.city || "").trim();
+
+                // Skip events without a city
+                if (!city) return;
+
                 const key = city.toLowerCase();
 
                 if (!cityMap[key]) {
@@ -198,6 +209,7 @@
             }
 
             cities.forEach(city => {
+
                 const card = document.createElement("div");
                 card.className = "city-card";
 
@@ -232,10 +244,11 @@
             });
 
         } catch (error) {
-            citiesGrid.innerHTML =
-                '<p class="message">Unable to load cities. Please make sure the backend server is running.</p>';
 
-            console.error(error);
+            console.error("Cities loading error:", error);
+
+            citiesGrid.innerHTML =
+                '<p class="message">Unable to load cities. Please try again later.</p>';
         }
     }
 
