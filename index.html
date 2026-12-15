@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -205,112 +206,9 @@
         </div>
 
 
-        <div class="event-container">
+        <div class="event-container" id="eventContainer">
 
-
-            <!-- GANESH FESTIVAL -->
-
-            <div class="event-card">
-
-                <div class="event-image">
-                    🎊
-                </div>
-
-                <div class="event-info">
-
-                    <span class="event-category">
-                        FESTIVAL
-                    </span>
-
-                    <h3>
-                        Ganesh Festival
-                    </h3>
-
-                    <p>
-                        📍 Pune, Maharashtra
-                    </p>
-
-                    <p>
-                        📅 September 1 – September 10
-                    </p>
-
-                    <a href="event-details.html?event=ganesh">
-                        View Details →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- NAVRATRI FESTIVAL -->
-
-            <div class="event-card">
-
-                <div class="event-image">
-                    🪔
-                </div>
-
-                <div class="event-info">
-
-                    <span class="event-category">
-                        CULTURAL
-                    </span>
-
-                    <h3>
-                        Navratri Festival
-                    </h3>
-
-                    <p>
-                        📍 Ahmedabad, Gujarat
-                    </p>
-
-                    <p>
-                        📅 October 1 – October 9
-                    </p>
-
-                    <a href="event-details.html?event=navratri">
-                        View Details →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- DIWALI CELEBRATION -->
-
-            <div class="event-card">
-
-                <div class="event-image">
-                    🎆
-                </div>
-
-                <div class="event-info">
-
-                    <span class="event-category">
-                        CELEBRATION
-                    </span>
-
-                    <h3>
-                        Diwali Celebration
-                    </h3>
-
-                    <p>
-                        📍 Mumbai, Maharashtra
-                    </p>
-
-                    <p>
-                        📅 October 20 – October 24
-                    </p>
-
-                    <a href="event-details.html?event=diwali">
-                        View Details →
-                    </a>
-
-                </div>
-
-            </div>
+            <p>Loading upcoming events...</p>
 
         </div>
 
@@ -411,8 +309,6 @@
 
         </div>
 
-        <!-- CORRECTED SUBMIT EVENT LINK -->
-
         <a href="add-event.html" class="primary-btn">
             Submit an Event
         </a>
@@ -501,6 +397,202 @@
 
     </footer>
 
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        const API_URL =
+            "https://utsav-darshan-1.onrender.com/api/events";
+
+        const eventContainer =
+            document.getElementById("eventContainer");
+
+
+        const eventEmojis = {
+            "festival": "🎊",
+            "cultural": "🎭",
+            "temple": "🛕",
+            "mela": "🎪",
+            "fair": "🎪",
+            "yatra": "🚩",
+            "celebration": "🎆"
+        };
+
+
+        // Format event date
+
+        function formatDate(dateValue) {
+
+            if (!dateValue) {
+                return "Date to be announced";
+            }
+
+            const date = new Date(dateValue);
+
+            if (isNaN(date.getTime())) {
+                return "Date to be announced";
+            }
+
+            return date.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+        }
+
+
+        // Load upcoming approved events
+
+        async function loadUpcomingEvents() {
+
+            try {
+
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch events");
+                }
+
+                const events = await response.json();
+
+                if (!Array.isArray(events)) {
+                    throw new Error("Invalid events response");
+                }
+
+                eventContainer.innerHTML = "";
+
+                // Show only upcoming events
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const upcomingEvents = events
+                    .filter(event => {
+
+                        if (!event.start_date) {
+                            return false;
+                        }
+
+                        const eventDate = new Date(event.start_date);
+
+                        return !isNaN(eventDate.getTime()) &&
+                            eventDate >= today;
+
+                    })
+                    .sort((a, b) =>
+                        new Date(a.start_date) - new Date(b.start_date)
+                    )
+                    .slice(0, 3);
+
+
+                // No upcoming events
+
+                if (upcomingEvents.length === 0) {
+
+                    eventContainer.innerHTML =
+                        "<p>No upcoming approved events available right now.</p>";
+
+                    return;
+                }
+
+
+                // Display event cards
+
+                upcomingEvents.forEach(event => {
+
+                    const card = document.createElement("div");
+
+                    card.className = "event-card";
+
+
+                    const image = document.createElement("div");
+
+                    image.className = "event-image";
+
+                    const category =
+                        (event.category || "festival").toLowerCase();
+
+                    image.textContent =
+                        eventEmojis[category] || "🎉";
+
+
+                    const info = document.createElement("div");
+
+                    info.className = "event-info";
+
+
+                    const categoryLabel =
+                        document.createElement("span");
+
+                    categoryLabel.className = "event-category";
+
+                    categoryLabel.textContent =
+                        event.category || "CULTURAL EVENT";
+
+
+                    const heading = document.createElement("h3");
+
+                    heading.textContent =
+                        event.event_name || "Untitled Event";
+
+
+                    const location = document.createElement("p");
+
+                    location.textContent =
+                        "📍 " +
+                        [event.city, event.state]
+                            .filter(Boolean)
+                            .join(", ");
+
+
+                    const date = document.createElement("p");
+
+                    date.textContent =
+                        "📅 " + formatDate(event.start_date);
+
+
+                    const link = document.createElement("a");
+
+                    link.href =
+                        "event-details.html?id=" +
+                        encodeURIComponent(event.event_id);
+
+                    link.textContent = "View Details →";
+
+
+                    info.appendChild(categoryLabel);
+                    info.appendChild(heading);
+                    info.appendChild(location);
+                    info.appendChild(date);
+                    info.appendChild(link);
+
+                    card.appendChild(image);
+                    card.appendChild(info);
+
+                    eventContainer.appendChild(card);
+
+                });
+
+
+            } catch (error) {
+
+                console.error("Homepage events error:", error);
+
+                eventContainer.innerHTML =
+                    "<p>Unable to load events. Please try again later.</p>";
+
+            }
+
+        }
+
+
+        // Initial load
+
+        loadUpcomingEvents();
+
+    </script>
 
 </body>
 </html>
