@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,23 +74,18 @@
 
 <body>
 
-<!-- Header -->
-
 <header>
     <div class="logo">🪔 Utsav Darshan</div>
 
     <nav>
         <a href="index.html">Home</a>
         <a href="events.html">Events</a>
-        <a href="#">Calendar</a>
-        <a href="#">Cities</a>
-        <a href="#">About</a>
-        <a href="#" class="login-btn">Login</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="cities.html">Cities</a>
+        <a href="about.html">About</a>
+        <a href="login.html" class="login-btn">Login</a>
     </nav>
 </header>
-
-
-<!-- Event Details Section -->
 
 <section class="details-container">
 
@@ -98,11 +94,12 @@
         class="details-image"
         src=""
         alt="Festival Image"
+        style="display:none;"
     >
 
     <div class="details-content">
 
-        <h1 id="eventName">Event Details</h1>
+        <h1 id="eventName">Loading Event...</h1>
 
         <p>
             <strong>📍 Location:</strong>
@@ -121,7 +118,7 @@
 
         <h3>About the Event</h3>
 
-        <p id="eventDescription"></p>
+        <p id="eventDescription">Loading event details...</p>
 
         <a href="events.html" class="back-btn">
             ← Back to Events
@@ -131,94 +128,97 @@
 
 </section>
 
-
-<!-- Footer -->
-
 <footer>
     <p>© 2026 Utsav Darshan. All Rights Reserved.</p>
 </footer>
 
-
-<!-- JavaScript -->
-
 <script>
 
-const events = {
-
-    ganesh: {
-        name: "Ganesh Festival",
-        image: "images/ganeshfestival.jpeg",
-        location: "Pune, Maharashtra",
-        category: "Festival",
-        date: "To be announced",
-
-        description: "Ganesh Festival is one of the most celebrated festivals in Maharashtra. People welcome Lord Ganesha with devotion, beautiful decorations, prayers and cultural programs. Experience the grand celebrations and festive atmosphere of Pune."
-    },
-
-
-    navratri: {
-        name: "Navratri Festival",
-        image: "images/navratrifetsival.png",
-        location: "Ahmedabad, Gujarat",
-        category: "Festival",
-        date: "To be announced",
-
-        description: "Navratri is a nine-night festival celebrated with devotion, traditional Garba and Dandiya dances, music and colorful decorations. Experience the vibrant celebrations and traditional culture of Ahmedabad."
-    },
-
-
-    diwali: {
-        name: "Diwali Celebration",
-        image: "images/diwalifestival.png",
-        location: "Mumbai, Maharashtra",
-        category: "Festival",
-        date: "To be announced",
-
-        description: "Diwali is the festival of lights. People decorate their homes with lamps, rangoli and beautiful lights. Families exchange sweets and celebrate together. Enjoy the wonderful festive atmosphere of Mumbai."
-    }
-
-};
-
-
-// Get selected event from URL
+const API_URL = "https://utsav-darshan-1.onrender.com/api/events";
 
 const params = new URLSearchParams(window.location.search);
+const selectedId = params.get("id");
 
-const selectedEvent = params.get("event");
+const eventName = document.getElementById("eventName");
+const eventImage = document.getElementById("eventImage");
+const eventLocation = document.getElementById("eventLocation");
+const eventCategory = document.getElementById("eventCategory");
+const eventDate = document.getElementById("eventDate");
+const eventDescription = document.getElementById("eventDescription");
 
-const event = events[selectedEvent];
+async function loadEventDetails() {
 
+    try {
 
-// Display event details
+        if (!selectedId) {
+            throw new Error("Event ID is missing.");
+        }
 
-if (event) {
+        const response = await fetch(API_URL);
 
-    document.getElementById("eventName").textContent = event.name;
+        if (!response.ok) {
+            throw new Error("Unable to fetch events.");
+        }
 
-    document.getElementById("eventImage").src = event.image;
+        const events = await response.json();
 
-    document.getElementById("eventImage").alt = event.name;
+        const event = events.find(item =>
+            String(item.event_id) === String(selectedId)
+        );
 
-    document.getElementById("eventLocation").textContent = event.location;
+        if (!event) {
+            eventName.textContent = "Event Not Found";
+            eventDescription.textContent =
+                "This event is unavailable or has not been approved.";
+            return;
+        }
 
-    document.getElementById("eventCategory").textContent = event.category;
+        // Display event information
 
-    document.getElementById("eventDate").textContent = event.date;
+        eventName.textContent = event.event_name || "Untitled Event";
 
-    document.getElementById("eventDescription").textContent = event.description;
+        eventLocation.textContent =
+            [event.city, event.state].filter(Boolean).join(", ") || "Not available";
 
-    document.title = event.name + " | Utsav Darshan";
+        eventCategory.textContent = event.category || "Not specified";
 
-} else {
+        eventDate.textContent = event.start_date
+            ? new Date(event.start_date).toLocaleDateString("en-IN")
+            : "To be announced";
 
-    document.getElementById("eventName").textContent = "Event Not Found";
+        eventDescription.textContent =
+            event.description || "No event description available.";
 
-    document.getElementById("eventDescription").textContent =
-        "Please go back to the Events page and select an event.";
+        // Display event image if available
 
-    document.getElementById("eventImage").style.display = "none";
+        const imageUrl = event.image_url || event.image || event.event_image;
 
+        if (imageUrl) {
+            eventImage.src = imageUrl;
+            eventImage.alt = event.event_name || "Festival Image";
+            eventImage.style.display = "block";
+
+            eventImage.onerror = () => {
+                eventImage.style.display = "none";
+            };
+        }
+
+        document.title =
+            (event.event_name || "Event Details") + " | Utsav Darshan";
+
+    } catch (error) {
+
+        console.error("Event details error:", error);
+
+        eventName.textContent = "Unable to Load Event";
+
+        eventDescription.textContent =
+            "Please check your connection and try again.";
+
+    }
 }
+
+loadEventDetails();
 
 </script>
 
